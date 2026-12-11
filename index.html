@@ -238,6 +238,45 @@
       color: var(--text);
     }
 
+    .bank-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .bank-form label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .bank-form input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+
+    .bank-form input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-save-bank {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 9px;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
     .withdraw-box {
       padding: 12px;
       border-radius: 14px;
@@ -281,6 +320,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+    }
+
+    .history-bank {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
     }
 
     .bottom-nav {
@@ -383,12 +428,20 @@
           </div>
           <div class="stat-box">
             <div class="stat-label">Mức rút tối thiểu</div>
-            <div class="stat-val" id="minWithdrawLabel">2.000đ</div>
+            <div class="stat-val" id="minWithdrawLabel">1.000đ</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">Khung giờ rút</div>
             <div class="stat-val">20:00 CN</div>
           </div>
+        </div>
+
+        <div class="bank-form">
+          <label>Thông tin nhận chuyển khoản (bắt buộc để rút)</label>
+          <input type="text" id="bankNameInput" placeholder="Tên ngân hàng (VD: MB Bank, Vietcombank, Momo...)" />
+          <input type="text" id="bankAccInput" placeholder="Số tài khoản / SĐT nhận tiền" />
+          <input type="text" id="bankOwnerInput" placeholder="Tên chủ tài khoản (VD: NGUYEN VAN A)" />
+          <button type="button" class="btn-save-bank" onclick="saveBankInfo()">💾 Lưu thông tin ngân hàng</button>
         </div>
 
         <div id="withdrawBox" class="withdraw-box locked"></div>
@@ -414,10 +467,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // 1. THAY "YOUR_USERNAME" BẰNG USERNAME FACEBOOK CỦA BẠN (VD: https://m.me/nguyenvana)
     const MESSENGER_BASE_URL = "https://m.me/zahy2009";
-    const MIN_WITHDRAW = 2000; // Số tiền tối thiểu để rút (đơn vị: đ)
-    const WITHDRAW_WINDOW_MINUTES = 60; 
+    const MIN_WITHDRAW = 1000;
+    const WITHDRAW_WINDOW_MINUTES = 60;
 
     const QUESTS = [
       { id: 1, title: "Dậy Trước 8h-8h30", reward: 200 },
@@ -464,7 +516,7 @@
     }
 
     function getSundayWithdrawStatus(now = new Date()) {
-      const day = now.getDay(); // 0 = Chủ nhật
+      const day = now.getDay();
       const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0);
       const end = new Date(start.getTime() + WITHDRAW_WINDOW_MINUTES * 60 * 1000);
 
@@ -508,7 +560,8 @@
           lastResetDate: today,
           acceptedIds: [],
           completedIds: [],
-          history: []
+          history: [],
+          bankInfo: { bankName: "", bankAcc: "", bankOwner: "" }
         };
       } else if (state.lastResetDate !== today) {
         state.lastResetDate = today;
@@ -519,6 +572,7 @@
       state.acceptedIds = state.acceptedIds || [];
       state.completedIds = state.completedIds || [];
       state.history = state.history || [];
+      state.bankInfo = state.bankInfo || { bankName: "", bankAcc: "", bankOwner: "" };
 
       saveState(state);
       return state;
@@ -528,7 +582,22 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // Bước 1: Nhận nhiệm vụ
+    function saveBankInfo() {
+      const bankName = document.getElementById("bankNameInput").value.trim();
+      const bankAcc = document.getElementById("bankAccInput").value.trim();
+      const bankOwner = document.getElementById("bankOwnerInput").value.trim();
+
+      if (!bankName || !bankAcc || !bankOwner) {
+        showToast("Vui lòng nhập đầy đủ Tên ngân hàng, Số TK và Tên chủ TK!");
+        return;
+      }
+
+      const state = loadState();
+      state.bankInfo = { bankName, bankAcc, bankOwner };
+      saveState(state);
+      showToast("Đã lưu thông tin ngân hàng thành công!");
+    }
+
     function acceptQuest(questId) {
       const state = loadState();
       if (state.completedIds.includes(questId) || state.acceptedIds.includes(questId)) return;
@@ -539,7 +608,6 @@
       showToast("Đã nhận nhiệm vụ! Khi làm xong hãy chụp hình gửi tôi để hoàn thành.");
     }
 
-    // Bước 2: Gửi ảnh Mess -> Xác nhận hoàn thành + Cộng tiền + Mở Messenger
     async function sendMessAndComplete(questId) {
       const state = loadState();
       const quest = QUESTS.find((q) => q.id === questId);
@@ -576,12 +644,25 @@
         return;
       }
 
+      const bankName = document.getElementById("bankNameInput").value.trim();
+      const bankAcc = document.getElementById("bankAccInput").value.trim();
+      const bankOwner = document.getElementById("bankOwnerInput").value.trim();
+
+      if (!bankName || !bankAcc || !bankOwner) {
+        showToast("Bạn cần nhập thông tin ngân hàng ở trên trước khi bấm rút tiền!");
+        document.getElementById("bankNameInput").focus();
+        return;
+      }
+
+      state.bankInfo = { bankName, bankAcc, bankOwner };
+
       const amount = state.balance;
       const nowStr = new Date().toLocaleString("vi-VN");
-      const msg = `Mình xin rút ${formatMoney(amount)} tiền tích góp làm nhiệm vụ hằng ngày lúc 20h Chủ nhật nhé!`;
+      const bankSummary = `${bankName} - ${bankAcc} (${bankOwner})`;
+      const msg = `Mình xin rút ${formatMoney(amount)} lúc 20h Chủ nhật nhé!\n- Ngân hàng: ${bankName}\n- Số TK: ${bankAcc}\n- Chủ TK: ${bankOwner}`;
 
       state.balance = 0;
-      state.history.unshift({ amount, time: nowStr });
+      state.history.unshift({ amount, time: nowStr, bank: bankSummary });
       saveState(state);
       render();
 
@@ -590,7 +671,7 @@
       } catch {}
 
       window.open(MESSENGER_BASE_URL, "_blank", "noopener,noreferrer");
-      alert(`Đã ghi nhận yêu cầu rút ${formatMoney(amount)}. Nội dung đã được copy — hãy dán qua Messenger để báo chuyển khoản nhé!`);
+      alert(`Đã trừ số dư về 0đ và lưu lịch sử rút ${formatMoney(amount)}. Nội dung chuyển khoản đã được copy — hãy dán qua Messenger nhé!`);
     }
 
     function updateTimers() {
@@ -702,6 +783,20 @@
       document.getElementById("profileBalance").textContent = formatMoney(state.balance);
       document.getElementById("withdrawCount").textContent = `${state.history.length} lần`;
       document.getElementById("minWithdrawLabel").textContent = formatMoney(MIN_WITHDRAW);
+
+      const bankNameEl = document.getElementById("bankNameInput");
+      const bankAccEl = document.getElementById("bankAccInput");
+      const bankOwnerEl = document.getElementById("bankOwnerInput");
+      if (bankNameEl && document.activeElement !== bankNameEl) {
+        bankNameEl.value = state.bankInfo.bankName || "";
+      }
+      if (bankAccEl && document.activeElement !== bankAccEl) {
+        bankAccEl.value = state.bankInfo.bankAcc || "";
+      }
+      if (bankOwnerEl && document.activeElement !== bankOwnerEl) {
+        bankOwnerEl.value = state.bankInfo.bankOwner || "";
+      }
+
       updateProfileWithdrawUI(state, sundayStatus);
 
       const historyEl = document.getElementById("historyList");
@@ -712,7 +807,10 @@
           .map(
             (h) => `
               <div class="history-item">
-                <span>💸 Rút <strong>${formatMoney(h.amount)}</strong></span>
+                <div>
+                  <span>💸 Rút <strong>${formatMoney(h.amount)}</strong></span>
+                  ${h.bank ? `<div class="history-bank">${h.bank}</div>` : ""}
+                </div>
                 <span style="color:var(--muted);font-size:12px;">${h.time}</span>
               </div>
             `
