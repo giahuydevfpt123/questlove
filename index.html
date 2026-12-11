@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ví Nhiệm Vụ & Hồ Sơ</title>
+  <style>
+    :root {
+      --bg: #fff7fa;
+      --card: #ffffff;
+      --text: #2b2228;
+      --muted: #7a6872;
+      --accent: #ff4d8d;
+      --accent-soft: #ffe3ee;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --border: #f3d5e2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 84px;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .wallet-card {
+      background: linear-gradient(135deg, #ff5c97, #ff8ab5);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(255, 77, 141, 0.22);
+      margin-bottom: 16px;
+    }
+
+    .wallet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    .balance {
+      font-size: 34px;
+      font-weight: 800;
+      margin: 8px 0 6px;
+    }
+
+    .sub-info {
+      font-size: 13px;
+      opacity: 0.95;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-white {
+      background: #fff;
+      color: var(--accent);
+      flex: 1;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 14px 2px 10px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .section-header span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .quest-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quest-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .quest-item.accepted {
+      background: #fffdf7;
+      border-color: #fde68a;
+    }
+
+    .quest-item.done {
+      background: #f9fffb;
+      border-color: #bbf7d0;
+    }
+
+    .quest-info { flex: 1; }
+
+    .quest-title {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .quest-reward {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .quest-item.accepted .quest-reward { color: var(--amber); }
+    .quest-item.done .quest-reward { color: var(--green); }
+
+    .quest-reminder {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      color: #92400e;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .quest-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 128px;
+    }
+
+    .btn-accept {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .btn-mess {
+      background: #0084ff;
+      color: #fff;
+      padding: 10px 12px;
+      font-size: 13px;
+      text-align: center;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .btn-done-badge {
+      background: var(--green-soft);
+      color: var(--green);
+      padding: 10px 12px;
+      font-size: 13px;
+      cursor: default;
+    }
+
+    .profile-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .profile-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .withdraw-box {
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .withdraw-box.locked {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .withdraw-box.unlocked {
+      background: var(--green-soft);
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .btn-withdraw-main {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      padding: 8px 16px;
+      z-index: 50;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: var(--bg);
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .hidden { display: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #222;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 99;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="wallet-card">
+      <div class="wallet-top">
+        <span>Ví Tích Góp Hằng Ngày</span>
+        <span id="todayLabel"></span>
+      </div>
+      <div class="balance" id="balanceText">0đ</div>
+      <div class="sub-info">
+        Hôm nay xong: <strong id="doneCountText">0/10</strong> nvu · Reset 00:00<br />
+        Rút tiền: <strong id="sundayStatusBanner"></strong>
+      </div>
+      <div class="actions-row">
+        <button class="btn-white" onclick="switchTab('profile')">Xem hồ sơ & rút tiền</button>
+        <button class="btn-ghost" onclick="manualResetCheck()">Kiểm tra reset</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: NHIỆM VỤ -->
+    <section id="tab-quests">
+      <div class="section-header">
+        <h2>Danh sách 10 nhiệm vụ</h2>
+        <span id="countdownText"></span>
+      </div>
+      <div class="quest-list" id="questList"></div>
+    </section>
+
+    <!-- TAB 2: HỒ SƠ -->
+    <section id="tab-profile" class="hidden">
+      <div class="profile-card">
+        <h2 class="profile-title">Hồ sơ tích góp</h2>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Số tiền hiện có</div>
+            <div class="stat-val" id="profileBalance">0đ</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Số lần đã rút</div>
+            <div class="stat-val" id="withdrawCount">0 lần</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Mức rút tối thiểu</div>
+            <div class="stat-val" id="minWithdrawLabel">2.000đ</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Khung giờ rút</div>
+            <div class="stat-val">20:00 CN</div>
+          </div>
+        </div>
+
+        <div id="withdrawBox" class="withdraw-box locked"></div>
+        <button id="btnWithdrawAction" class="btn-withdraw-main" onclick="requestWithdraw()">
+          Rút tiền chuyển khoản
+        </button>
+      </div>
+
+      <div class="profile-card">
+        <h2 class="profile-title">Lịch sử rút tiền</h2>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button id="nav-quests" class="nav-btn active" onclick="switchTab('quests')">Nhiệm vụ</button>
+      <button id="nav-profile" class="nav-btn" onclick="switchTab('profile')">Hồ sơ</button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 1. THAY "YOUR_USERNAME" BẰNG USERNAME FACEBOOK CỦA BẠN (VD: https://m.me/nguyenvana)
+    const MESSENGER_BASE_URL = "https://m.me/zahy2009";
+    const MIN_WITHDRAW = 2000; // Số tiền tối thiểu để rút (đơn vị: đ)
+    const WITHDRAW_WINDOW_MINUTES = 60; 
+
+    const QUESTS = [
+      { id: 1, title: "Dậy Trước 8h-8h30", reward: 200 },
+      { id: 2, title: "Ăn trưa", reward: 200 },
+      { id: 3, title: "ve sinh cá nhân", reward: 200 },
+      { id: 4, title: "Gửi 1 ảnh selfie xinh xắn qua Mess", reward: 300 },
+      { id: 5, title: "Nhắn tin hỏi thăm & quan tâm", reward: 200 },
+      { id: 6, title: "Hoàn thành bữa ăn trưa", reward: 300 },
+      { id: 7, title: "Thơm má", reward: 3,000 },
+      { id: 8, title: "Không thức khuya quá 23g50", reward: 300 },
+      { id: 9, title: "nhắn nhớ tui", reward: 200 },
+      { id: 10, title: "Chúc ngủ ngon kèm 1 lời khen", reward: 200 }
+    ];
+
+    const STORAGE_KEY = "couple_daily_quests_v4";
+    let currentTab = "quests";
+
+    function getTodayKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatMoney(num) {
+      return num.toLocaleString("vi-VN") + "đ";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("tab-quests").classList.toggle("hidden", tab !== "quests");
+      document.getElementById("tab-profile").classList.toggle("hidden", tab !== "profile");
+      document.getElementById("nav-quests").classList.toggle("active", tab === "quests");
+      document.getElementById("nav-profile").classList.toggle("active", tab === "profile");
+      render();
+    }
+
+    function getSundayWithdrawStatus(now = new Date()) {
+      const day = now.getDay(); // 0 = Chủ nhật
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0);
+      const end = new Date(start.getTime() + WITHDRAW_WINDOW_MINUTES * 60 * 1000);
+
+      if (day === 0 && now >= start && now < end) {
+        return { isOpen: true, nextSunday: start, text: "Đang mở rút (20h Chủ nhật)" };
+      }
+
+      let daysUntilSunday = (7 - day) % 7;
+      let nextSunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSunday, 20, 0, 0);
+      if (daysUntilSunday === 0 && now >= end) {
+        nextSunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7, 20, 0, 0);
+      }
+
+      const diffMs = Math.max(0, nextSunday - now);
+      const totalSec = Math.floor(diffMs / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+
+      const countdownStr = d > 0
+        ? `${d}n ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+        : `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+
+      return {
+        isOpen: false,
+        nextSunday,
+        countdownStr,
+        text: `Mở sau ${countdownStr} (20h CN)`
+      };
+    }
+
+    function loadState() {
+      const today = getTodayKey();
+      const raw = localStorage.getItem(STORAGE_KEY);
+      let state = raw ? JSON.parse(raw) : null;
+
+      if (!state) {
+        state = {
+          balance: 0,
+          lastResetDate: today,
+          acceptedIds: [],
+          completedIds: [],
+          history: []
+        };
+      } else if (state.lastResetDate !== today) {
+        state.lastResetDate = today;
+        state.acceptedIds = [];
+        state.completedIds = [];
+      }
+
+      state.acceptedIds = state.acceptedIds || [];
+      state.completedIds = state.completedIds || [];
+      state.history = state.history || [];
+
+      saveState(state);
+      return state;
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Bước 1: Nhận nhiệm vụ
+    function acceptQuest(questId) {
+      const state = loadState();
+      if (state.completedIds.includes(questId) || state.acceptedIds.includes(questId)) return;
+
+      state.acceptedIds.push(questId);
+      saveState(state);
+      render();
+      showToast("Đã nhận nhiệm vụ! Khi làm xong hãy chụp hình gửi tôi để hoàn thành.");
+    }
+
+    // Bước 2: Gửi ảnh Mess -> Xác nhận hoàn thành + Cộng tiền + Mở Messenger
+    async function sendMessAndComplete(questId) {
+      const state = loadState();
+      const quest = QUESTS.find((q) => q.id === questId);
+      if (!quest || state.completedIds.includes(questId)) return;
+
+      state.acceptedIds = state.acceptedIds.filter((id) => id !== questId);
+      state.completedIds.push(questId);
+      state.balance += quest.reward;
+      saveState(state);
+      render();
+
+      const message = `Mình vừa làm xong nhiệm vụ "${quest.title}" (+${formatMoney(quest.reward)})! Mình gửi ảnh minh chứng để hoàn thành đây nhé.`;
+      try {
+        await navigator.clipboard.writeText(message);
+        showToast(`Đã xác nhận +${formatMoney(quest.reward)} & copy tin nhắn! Dán vào Mess gửi ảnh nhé.`);
+      } catch {
+        showToast(`Đã xác nhận +${formatMoney(quest.reward)}! Đang mở Messenger để gửi ảnh...`);
+      }
+
+      window.open(MESSENGER_BASE_URL, "_blank", "noopener,noreferrer");
+    }
+
+    async function requestWithdraw() {
+      const state = loadState();
+      const sundayStatus = getSundayWithdrawStatus();
+
+      if (!sundayStatus.isOpen) {
+        showToast(`Chỉ được rút tiền vào 20h Chủ nhật hằng tuần (${sundayStatus.text}).`);
+        return;
+      }
+
+      if (state.balance < MIN_WITHDRAW) {
+        showToast(`Cần tích đủ tối thiểu ${formatMoney(MIN_WITHDRAW)} mới rút được!`);
+        return;
+      }
+
+      const amount = state.balance;
+      const nowStr = new Date().toLocaleString("vi-VN");
+      const msg = `Mình xin rút ${formatMoney(amount)} tiền tích góp làm nhiệm vụ hằng ngày lúc 20h Chủ nhật nhé!`;
+
+      state.balance = 0;
+      state.history.unshift({ amount, time: nowStr });
+      saveState(state);
+      render();
+
+      try {
+        await navigator.clipboard.writeText(msg);
+      } catch {}
+
+      window.open(MESSENGER_BASE_URL, "_blank", "noopener,noreferrer");
+      alert(`Đã ghi nhận yêu cầu rút ${formatMoney(amount)}. Nội dung đã được copy — hãy dán qua Messenger để báo chuyển khoản nhé!`);
+    }
+
+    function updateTimers() {
+      const now = new Date();
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+      const diffMs = midnight - now;
+
+      if (diffMs <= 1000) {
+        loadState();
+        render();
+      }
+
+      const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+
+      const cdEl = document.getElementById("countdownText");
+      if (cdEl) cdEl.textContent = `Còn ${h}:${m}:${s} reset`;
+
+      const sundayStatus = getSundayWithdrawStatus(now);
+      const bannerEl = document.getElementById("sundayStatusBanner");
+      if (bannerEl) bannerEl.textContent = sundayStatus.text;
+
+      if (currentTab === "profile") {
+        updateProfileWithdrawUI(loadState(), sundayStatus);
+      }
+    }
+
+    function updateProfileWithdrawUI(state, sundayStatus) {
+      const box = document.getElementById("withdrawBox");
+      const btn = document.getElementById("btnWithdrawAction");
+      if (!box || !btn) return;
+
+      if (sundayStatus.isOpen) {
+        box.className = "withdraw-box unlocked";
+        if (state.balance >= MIN_WITHDRAW) {
+          box.innerHTML = `✅ Đang trong khung <strong>20:00 Chủ nhật</strong> — bạn đủ điều kiện rút <strong>${formatMoney(state.balance)}</strong>!`;
+          btn.disabled = false;
+        } else {
+          box.innerHTML = `⏰ Đang là 20h Chủ nhật nhưng số dư hiện tại (${formatMoney(state.balance)}) chưa đạt tối thiểu <strong>${formatMoney(MIN_WITHDRAW)}</strong>.`;
+          btn.disabled = true;
+        }
+      } else {
+        box.className = "withdraw-box locked";
+        box.innerHTML = `🔒 Chức năng rút tiền chỉ mở vào <strong>20:00 Chủ nhật hằng tuần</strong>. Còn <strong>${sundayStatus.countdownStr}</strong> nữa mới mở rút.`;
+        btn.disabled = true;
+      }
+    }
+
+    function manualResetCheck() {
+      loadState();
+      render();
+      showToast("Đã đồng bộ trạng thái theo ngày hiện tại");
+    }
+
+    function render() {
+      const state = loadState();
+      const now = new Date();
+      const sundayStatus = getSundayWithdrawStatus(now);
+
+      document.getElementById("todayLabel").textContent =
+        now.toLocaleDateString("vi-VN", { weekday: "short", day: "2-digit", month: "2-digit" });
+      document.getElementById("balanceText").textContent = formatMoney(state.balance);
+      document.getElementById("doneCountText").textContent = `${state.completedIds.length}/${QUESTS.length}`;
+      document.getElementById("sundayStatusBanner").textContent = sundayStatus.text;
+
+      const listEl = document.getElementById("questList");
+      listEl.innerHTML = "";
+
+      QUESTS.forEach((q) => {
+        const isDone = state.completedIds.includes(q.id);
+        const isAccepted = !isDone && state.acceptedIds.includes(q.id);
+
+        const item = document.createElement("div");
+        item.className = `quest-item ${isDone ? "done" : isAccepted ? "accepted" : ""}`;
+
+        const reminderHtml = isAccepted
+          ? `<div class="quest-reminder">📸 Khi làm xong hãy chụp hình gửi tôi để hoàn thành</div>`
+          : "";
+
+        let statusText = `Thưởng: +${formatMoney(q.reward)}`;
+        if (isAccepted) statusText = `Đang làm · Thưởng +${formatMoney(q.reward)}`;
+        if (isDone) statusText = `Đã hoàn thành · +${formatMoney(q.reward)}`;
+
+        let buttonsHtml = "";
+        if (isDone) {
+          buttonsHtml = `<button class="btn-done-badge" disabled>Đã xong ✓</button>`;
+        } else if (isAccepted) {
+          buttonsHtml = `<button class="btn-mess" onclick="sendMessAndComplete(${q.id})">Gửi ảnh Mess</button>`;
+        } else {
+          buttonsHtml = `<button class="btn-accept" onclick="acceptQuest(${q.id})">Nhận nvu</button>`;
+        }
+
+        item.innerHTML = `
+          <div class="quest-info">
+            <div class="quest-title">${q.id}. ${q.title}</div>
+            <div class="quest-reward">${statusText}</div>
+            ${reminderHtml}
+          </div>
+          <div class="quest-btns">
+            ${buttonsHtml}
+          </div>
+        `;
+
+        listEl.appendChild(item);
+      });
+
+      document.getElementById("profileBalance").textContent = formatMoney(state.balance);
+      document.getElementById("withdrawCount").textContent = `${state.history.length} lần`;
+      document.getElementById("minWithdrawLabel").textContent = formatMoney(MIN_WITHDRAW);
+      updateProfileWithdrawUI(state, sundayStatus);
+
+      const historyEl = document.getElementById("historyList");
+      if (state.history.length === 0) {
+        historyEl.innerHTML = `<div style="font-size:13px;color:var(--muted);">Chưa có lần rút tiền nào.</div>`;
+      } else {
+        historyEl.innerHTML = state.history
+          .map(
+            (h) => `
+              <div class="history-item">
+                <span>💸 Rút <strong>${formatMoney(h.amount)}</strong></span>
+                <span style="color:var(--muted);font-size:12px;">${h.time}</span>
+              </div>
+            `
+          )
+          .join("");
+      }
+    }
+
+    render();
+    updateTimers();
+    setInterval(updateTimers, 1000);
+  </script>
+</body>
+</html>
